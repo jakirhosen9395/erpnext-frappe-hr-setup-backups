@@ -1,5 +1,5 @@
 # ERPNext v16 + Frappe HR — Production Install Guide
-**Target:** Ubuntu 24.04+ on EC2 · Domain: `erp.jakir.online`
+**Target:** Ubuntu 24.04+ on EC2 · Domain: `erpnext.jakir.online`
 **Stack:** Frappe/ERPNext v16, Python 3.14, MariaDB 11.8, Node 24, Redis, nginx, supervisor
 **Last validated:** August 2026
 
@@ -174,7 +174,7 @@ sudo systemctl enable redis-server
 ```
 **[Ubuntu Server, inside `~/frappe/frappe-bench`]**
 ```bash
-bench new-site erp.jakir.online
+bench new-site erpnext.jakir.online
 ```
 - **MySQL root password**: the one you set in Step 4
 - **Administrator password**: set a strong one — this is your ERPNext login
@@ -191,10 +191,10 @@ redis-server config/redis_cache.conf --daemonize yes
 
 ```bash
 bench get-app --branch version-16 erpnext
-bench --site erp.jakir.online install-app erpnext
+bench --site erpnext.jakir.online install-app erpnext
 
 bench get-app --branch version-16 hrms
-bench --site erp.jakir.online install-app hrms
+bench --site erpnext.jakir.online install-app hrms
 ```
 
 Once both are installed, kill these manually-started Redis instances — production will run its own via supervisor (Step 12), and leaving these running causes a port conflict later:
@@ -206,8 +206,8 @@ sudo pkill -f "redis-server config/redis_cache.conf"
 ## 11. Enable Scheduler, Disable Maintenance Mode
 **[Ubuntu Server, inside `~/frappe/frappe-bench`]**
 ```bash
-bench --site erp.jakir.online enable-scheduler
-bench --site erp.jakir.online set-maintenance-mode off
+bench --site erpnext.jakir.online enable-scheduler
+bench --site erpnext.jakir.online set-maintenance-mode off
 ```
 
 ## 12. Production Setup (nginx + supervisor)
@@ -333,7 +333,7 @@ In your domain registrar's DNS panel (e.g. GoDaddy), add:
 
 Confirm propagation from **your local machine**, not the server:
 ```bash
-dig erp.jakir.online +short
+dig erpnext.jakir.online +short
 ```
 Don't proceed to Step 14 until this returns your server's IP.
 
@@ -347,20 +347,20 @@ bench config dns_multitenant on
 sudo env "PATH=$PATH" bench setup nginx
 sudo nginx -t
 sudo systemctl reload nginx
-sudo env "PATH=$PATH" bench setup lets-encrypt erp.jakir.online
-curl http://54.254.155.103
-curl -I -H "Host: erp.jakir.online" http://127.0.0.1
-curl -H "Host: erp.jakir.online" http://127.0.0.1/
-curl -H "Host: erp.jakir.online" http://127.0.0.1/ | head -30
-curl https://erp.jakir.online/
-getent hosts erp.jakir.online
-curl -v --connect-timeout 10 https://erp.jakir.online/
+sudo env "PATH=$PATH" bench setup lets-encrypt erpnext.jakir.online
+curl http://13.229.122.139
+curl -I -H "Host: erpnext.jakir.online" http://127.0.0.1
+curl -H "Host: erpnext.jakir.online" http://127.0.0.1/
+curl -H "Host: erpnext.jakir.online" http://127.0.0.1/ | head -30
+curl https://erpnext.jakir.online/
+getent hosts erpnext.jakir.online
+curl -v --connect-timeout 10 https://erpnext.jakir.online/
 ```
 ## 15. Final Verification
 ```bash
-curl https://erp.jakir.online/
+curl https://erpnext.jakir.online/
 ```
-Or visit `https://erp.jakir.online` in a browser and log in with:
+Or visit `https://erpnext.jakir.online` in a browser and log in with:
 - Username: `Administrator`
 - Password: the one set during `bench new-site` in Step 9
 
